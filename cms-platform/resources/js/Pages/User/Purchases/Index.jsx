@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Index({ auth, purchases, stats, filters }) {
+    const { csrf_token } = usePage().props;
     const [searchForm, setSearchForm] = useState({
         search: filters.search || '',
         status: filters.status || 'all',
@@ -74,7 +75,7 @@ export default function Index({ auth, purchases, stats, filters }) {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
                 body: JSON.stringify({ reason })
             });

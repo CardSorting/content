@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import GuestLayout from '@/Layouts/GuestLayout';
 import ContentDetail from '@/Components/ContentDetail';
@@ -8,6 +8,7 @@ import PaywallModal from '@/Components/Paywall/PaywallModal';
 import PurchaseSuccess from '@/Components/Paywall/PurchaseSuccess';
 
 export default function Show({ content, canAccess, auth, creatorSubscriptions = [] }) {
+    const { csrf_token } = usePage().props;
     const [showPaywallModal, setShowPaywallModal] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     
@@ -39,7 +40,7 @@ export default function Show({ content, canAccess, auth, creatorSubscriptions = 
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
             });
 
@@ -65,7 +66,7 @@ export default function Show({ content, canAccess, auth, creatorSubscriptions = 
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
             });
 

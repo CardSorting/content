@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { usePage } from '@inertiajs/react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { 
@@ -15,6 +16,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 export default function MediaShow({ auth, mediaFile }) {
+    const { csrf_token } = usePage().props;
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState({
         filename: mediaFile.filename,
@@ -60,7 +62,7 @@ export default function MediaShow({ auth, mediaFile }) {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
                 body: JSON.stringify(editForm),
             });
@@ -83,7 +85,7 @@ export default function MediaShow({ auth, mediaFile }) {
             await fetch(route('media.destroy', mediaFile.id), {
                 method: 'DELETE',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
             });
 

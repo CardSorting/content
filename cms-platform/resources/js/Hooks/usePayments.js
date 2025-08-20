@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
+import { usePage } from '@inertiajs/react';
 import { router } from '@inertiajs/react';
 
 export function usePayments() {
+    const { csrf_token } = usePage().props;
     const [processing, setProcessing] = useState(false);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
@@ -20,7 +22,7 @@ export function usePayments() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
             });
 
@@ -43,7 +45,7 @@ export function usePayments() {
         } finally {
             setProcessing(false);
         }
-    }, []);
+    }, [csrf_token]);
 
     const subscribeToCreator = useCallback(async (subscriptionPlanId) => {
         setProcessing(true);
@@ -54,7 +56,7 @@ export function usePayments() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
             });
 
@@ -80,7 +82,7 @@ export function usePayments() {
         } finally {
             setProcessing(false);
         }
-    }, []);
+    }, [csrf_token]);
 
     const cancelSubscription = useCallback(async (userSubscriptionId) => {
         setProcessing(true);
@@ -91,7 +93,7 @@ export function usePayments() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
             });
 
@@ -109,7 +111,7 @@ export function usePayments() {
         } finally {
             setProcessing(false);
         }
-    }, []);
+    }, [csrf_token]);
 
     const requestRefund = useCallback(async (purchaseId, reason) => {
         setProcessing(true);
@@ -120,7 +122,7 @@ export function usePayments() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
                 body: JSON.stringify({ reason })
             });
@@ -139,7 +141,7 @@ export function usePayments() {
         } finally {
             setProcessing(false);
         }
-    }, []);
+    }, [csrf_token]);
 
     return {
         processing,
@@ -248,7 +250,7 @@ export function useCart() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
                 body: JSON.stringify({
                     items: cartItems

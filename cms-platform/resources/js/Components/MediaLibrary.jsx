@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { usePage } from '@inertiajs/react';
 import { MagnifyingGlassIcon, FunnelIcon, PhotoIcon, VideoCameraIcon, MusicalNoteIcon, DocumentIcon, TrashIcon, EyeIcon } from '@heroicons/react/24/outline';
 import { router } from '@inertiajs/react';
 
 const MediaLibrary = ({ mediaFiles, filters, onFileSelect = null, selectable = false }) => {
+    const { csrf_token } = usePage().props;
     const [selectedFiles, setSelectedFiles] = useState([]);
     const [searchTerm, setSearchTerm] = useState(filters.search || '');
     const [selectedType, setSelectedType] = useState(filters.type || '');
@@ -109,7 +111,7 @@ const MediaLibrary = ({ mediaFiles, filters, onFileSelect = null, selectable = f
             await fetch(route('media.destroy', file.id), {
                 method: 'DELETE',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
             });
 

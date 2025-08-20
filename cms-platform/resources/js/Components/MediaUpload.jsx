@@ -1,7 +1,9 @@
 import React, { useState, useRef } from 'react';
+import { usePage } from '@inertiajs/react';
 import { CloudArrowUpIcon, PhotoIcon, VideoCameraIcon, MusicalNoteIcon, DocumentIcon } from '@heroicons/react/24/outline';
 
 const MediaUpload = ({ onUpload, onUploadProgress, contentId = null, className = '' }) => {
+    const { csrf_token } = usePage().props;
     const [isDragging, setIsDragging] = useState(false);
     const [uploadingFiles, setUploadingFiles] = useState([]);
     const fileInputRef = useRef(null);
@@ -97,7 +99,7 @@ const MediaUpload = ({ onUpload, onUploadProgress, contentId = null, className =
             const response = await fetch(route('media.upload'), {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
                 body: formData,
             });

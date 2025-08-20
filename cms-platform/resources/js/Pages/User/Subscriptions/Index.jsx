@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Index({ auth, activeSubscriptions, inactiveSubscriptions, totalMonthlySpend }) {
+    const { csrf_token } = usePage().props;
     const [cancellingId, setCancellingId] = useState(null);
 
     const formatPrice = (price) => {
@@ -51,7 +52,7 @@ export default function Index({ auth, activeSubscriptions, inactiveSubscriptions
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
             });
 

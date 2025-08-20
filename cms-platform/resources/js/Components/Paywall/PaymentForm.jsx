@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 
 export default function PaymentForm({ 
     content, 
@@ -9,6 +9,7 @@ export default function PaymentForm({
     onClose,
     subscriptionPlan = null 
 }) {
+    const { csrf_token } = usePage().props;
     const [step, setStep] = useState('payment'); // payment, processing, complete, error
     const [paymentMethod, setPaymentMethod] = useState('stripe');
     const [errors, setErrors] = useState({});
@@ -55,7 +56,7 @@ export default function PaymentForm({
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': csrf_token,
                 },
                 body: JSON.stringify({
                     payment_method: data.payment_method,
