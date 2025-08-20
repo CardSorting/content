@@ -9,6 +9,7 @@ use App\Http\Controllers\SubscriptionPlanController;
 use App\Http\Controllers\UserSubscriptionController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\WebhookMonitorController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -82,6 +83,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Stripe webhook (no auth middleware)
 Route::post('/stripe/webhook', [PaymentController::class, 'webhook'])->name('stripe.webhook');
+
+// Admin webhook monitoring routes
+Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
+    Route::get('/webhooks', [WebhookMonitorController::class, 'index'])->name('admin.webhooks.index');
+    Route::get('/webhooks/{webhookEvent}', [WebhookMonitorController::class, 'show'])->name('admin.webhooks.show');
+    Route::post('/webhooks/{webhookEvent}/retry', [WebhookMonitorController::class, 'retry'])->name('admin.webhooks.retry');
+    Route::post('/webhooks/bulk-retry', [WebhookMonitorController::class, 'bulkRetry'])->name('admin.webhooks.bulk-retry');
+    Route::delete('/webhooks/{webhookEvent}', [WebhookMonitorController::class, 'delete'])->name('admin.webhooks.delete');
+    Route::post('/webhooks/cleanup', [WebhookMonitorController::class, 'cleanup'])->name('admin.webhooks.cleanup');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
