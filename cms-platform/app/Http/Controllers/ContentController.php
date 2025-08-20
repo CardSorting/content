@@ -8,15 +8,92 @@ use Inertia\Inertia;
 
 class ContentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $content = Content::with('creator')
-                         ->published()
-                         ->latest('published_at')
-                         ->paginate(12);
+        $query = Content::with('creator')
+                       ->published();
+
+        // Search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhere('body', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by content type
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+
+        // Filter by access level
+        if ($request->filled('access_level')) {
+            $query->where('access_level', $request->access_level);
+        }
+
+        // Price range filter (for PPV content)
+        if ($request->filled('min_price')) {
+            $query->where('price', '>=', $request->min_price);
+        }
+        if ($request->filled('max_price')) {
+            $query->where('price', '<=', $request->max_price);
+        }
+
+        // Date range filter
+        if ($request->filled('date_range')) {
+            $dateRange = $request->date_range;
+            $now = now();
+            
+            switch ($dateRange) {
+                case 'today':
+                    $query->whereDate('published_at', $now->toDateString());
+                    break;
+                case 'week':
+                    $query->whereBetween('published_at', [$now->startOfWeek(), $now->endOfWeek()]);
+                    break;
+                case 'month':
+                    $query->whereMonth('published_at', $now->month)
+                          ->whereYear('published_at', $now->year);
+                    break;
+                case 'year':
+                    $query->whereYear('published_at', $now->year);
+                    break;
+            }
+        }
+
+        // Sorting
+        $sort = $request->get('sort', 'latest');
+        switch ($sort) {
+            case 'oldest':
+                $query->oldest('published_at');
+                break;
+            case 'most_viewed':
+                $query->orderBy('views', 'desc');
+                break;
+            case 'most_liked':
+                $query->orderBy('likes', 'desc');
+                break;
+            case 'price_low':
+                $query->orderBy('price', 'asc');
+                break;
+            case 'price_high':
+                $query->orderBy('price', 'desc');
+                break;
+            default: // latest
+                $query->latest('published_at');
+                break;
+        }
+
+        $content = $query->paginate(12)->withQueryString();
 
         return Inertia::render('Content/Index', [
-            'content' => $content
+            'content' => $content,
+            'filters' => $request->only([
+                'search', 'type', 'access_level', 'min_price', 'max_price', 
+                'date_range', 'sort'
+            ])
         ]);
     }
 

@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\CreatorDashboardController;
+use App\Http\Controllers\CreatorRegistrationController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -21,6 +22,12 @@ Route::get('/content/{content}', [ContentController::class, 'show'])->name('cont
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+// Creator registration routes
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/become-creator', [CreatorRegistrationController::class, 'show'])->name('creator.register.show');
+    Route::post('/become-creator', [CreatorRegistrationController::class, 'store'])->name('creator.register');
+});
 
 // Creator routes
 Route::middleware(['auth', 'verified'])->group(function () {
