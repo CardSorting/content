@@ -5,7 +5,7 @@ import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import RichTextEditor from './RichTextEditor';
-import MediaUpload from './MediaUpload';
+import MediaUpload from '@/Components/MediaUpload';
 
 export default function ContentForm({ content = null, onSubmit }) {
     const isEditing = !!content;
@@ -119,9 +119,7 @@ export default function ContentForm({ content = null, onSubmit }) {
                 <div>
                     <InputLabel value="Media File" />
                     <MediaUpload
-                        type={data.type}
-                        onFileSelect={(file) => setData('media_file', file)}
-                        existingUrl={content?.media_url}
+                        onUpload={(mediaFile) => setData('media_file', mediaFile)}
                         className="mt-2"
                     />
                     <InputError message={errors.media_file} className="mt-2" />
@@ -132,11 +130,8 @@ export default function ContentForm({ content = null, onSubmit }) {
             <div>
                 <InputLabel value="Thumbnail (Optional)" />
                 <MediaUpload
-                    type="image"
-                    onFileSelect={(file) => setData('thumbnail_file', file)}
-                    existingUrl={content?.thumbnail_url}
+                    onUpload={(mediaFile) => setData('thumbnail_file', mediaFile)}
                     className="mt-2"
-                    accept="image/*"
                 />
                 <InputError message={errors.thumbnail_file} className="mt-2" />
             </div>

@@ -93,6 +93,11 @@ class User extends Authenticatable
         return $this->userSubscriptions()->where('status', 'active');
     }
 
+    public function mediaFiles(): HasMany
+    {
+        return $this->hasMany(MediaFile::class);
+    }
+
     public function isCreator(): bool
     {
         return in_array($this->role, ['creator', 'admin']);

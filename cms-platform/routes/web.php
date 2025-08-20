@@ -11,6 +11,7 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\WebhookMonitorController;
 use App\Http\Controllers\ContentFeedController;
+use App\Http\Controllers\MediaUploadController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -94,6 +95,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/recommendations/{recommendation}/dismiss', [ContentFeedController::class, 'dismissRecommendation'])->name('recommendations.dismiss');
     Route::post('/recommendations/refresh', [ContentFeedController::class, 'refreshRecommendations'])->name('recommendations.refresh');
 });
+
+// Media upload routes
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/media', [MediaUploadController::class, 'index'])->name('media.index');
+    Route::post('/media/upload', [MediaUploadController::class, 'upload'])->name('media.upload');
+    Route::get('/media/{mediaFile}', [MediaUploadController::class, 'show'])->name('media.show');
+    Route::patch('/media/{mediaFile}', [MediaUploadController::class, 'update'])->name('media.update');
+    Route::delete('/media/{mediaFile}', [MediaUploadController::class, 'destroy'])->name('media.destroy');
+    Route::get('/media/{mediaFile}/status', [MediaUploadController::class, 'status'])->name('media.status');
+});
+
+// Media serving routes (no auth required for public files)
+Route::get('/media/{mediaFile}/serve', [MediaUploadController::class, 'serve'])->name('media.serve');
+Route::get('/media/{mediaFile}/thumbnail', [MediaUploadController::class, 'thumbnail'])->name('media.thumbnail');
+Route::get('/media/{mediaFile}/variant/{variant}', [MediaUploadController::class, 'variant'])->name('media.variant');
 
 // Admin webhook monitoring routes
 Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {

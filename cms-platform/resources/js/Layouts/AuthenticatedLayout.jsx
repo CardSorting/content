@@ -51,6 +51,13 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     My Purchases
                                 </NavLink>
+                                
+                                <NavLink
+                                    href={route('media.index')}
+                                    active={route().current('media.*')}
+                                >
+                                    Media Library
+                                </NavLink>
 
                                 {user.role === 'creator' || user.role === 'admin' ? (
                                     <NavLink
@@ -184,6 +191,13 @@ export default function AuthenticatedLayout({ header, children }) {
                             active={route().current('user.purchases.*')}
                         >
                             My Purchases
+                        </ResponsiveNavLink>
+                        
+                        <ResponsiveNavLink
+                            href={route('media.index')}
+                            active={route().current('media.*')}
+                        >
+                            Media Library
                         </ResponsiveNavLink>
 
                         {user.role === 'creator' || user.role === 'admin' ? (
