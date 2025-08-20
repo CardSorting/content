@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Content extends Model
@@ -14,7 +15,7 @@ class Content extends Model
     protected $table = 'content';
 
     protected $fillable = [
-        'creator_id',
+        'user_id',
         'title',
         'description',
         'body',
@@ -24,7 +25,7 @@ class Content extends Model
         'media_url',
         'thumbnail_url',
         'metadata',
-        'published',
+        'status',
         'published_at',
     ];
 
@@ -32,7 +33,6 @@ class Content extends Model
     {
         return [
             'metadata' => 'json',
-            'published' => 'boolean',
             'published_at' => 'datetime',
             'price' => 'decimal:2',
         ];
@@ -40,7 +40,7 @@ class Content extends Model
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'creator_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function purchases(): HasMany
@@ -48,9 +48,27 @@ class Content extends Model
         return $this->hasMany(Purchase::class);
     }
 
+    public function interactions(): HasMany
+    {
+        return $this->hasMany(UserInteraction::class);
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(ContentTag::class, 'content_tag')
+            ->withPivot('relevance_score')
+            ->withTimestamps()
+            ->orderByPivot('relevance_score', 'desc');
+    }
+
+    public function recommendations(): HasMany
+    {
+        return $this->hasMany(ContentRecommendation::class);
+    }
+
     public function scopePublished($query)
     {
-        return $query->where('published', true);
+        return $query->where('status', 'published');
     }
 
     public function scopeFree($query)

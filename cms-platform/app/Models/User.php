@@ -55,7 +55,22 @@ class User extends Authenticatable
 
     public function content(): HasMany
     {
-        return $this->hasMany(Content::class, 'creator_id');
+        return $this->hasMany(Content::class, 'user_id');
+    }
+
+    public function interactions(): HasMany
+    {
+        return $this->hasMany(UserInteraction::class);
+    }
+
+    public function recommendations(): HasMany
+    {
+        return $this->hasMany(ContentRecommendation::class);
+    }
+
+    public function contentFeeds(): HasMany
+    {
+        return $this->hasMany(ContentFeed::class);
     }
 
     public function subscriptionPlans(): HasMany
@@ -89,7 +104,7 @@ class User extends Authenticatable
             return true;
         }
 
-        if ($content->creator_id === $this->id) {
+        if ($content->user_id === $this->id) {
             return true;
         }
 
@@ -101,7 +116,7 @@ class User extends Authenticatable
         if ($content->access_level === 'premium') {
             return $this->activeSubscriptions()
                         ->whereHas('subscriptionPlan', function ($query) use ($content) {
-                            $query->where('creator_id', $content->creator_id);
+                            $query->where('creator_id', $content->user_id);
                         })->exists();
         }
 

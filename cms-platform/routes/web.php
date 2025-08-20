@@ -10,6 +10,7 @@ use App\Http\Controllers\UserSubscriptionController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\WebhookMonitorController;
+use App\Http\Controllers\ContentFeedController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -83,6 +84,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Stripe webhook (no auth middleware)
 Route::post('/stripe/webhook', [PaymentController::class, 'webhook'])->name('stripe.webhook');
+
+// Content feed and recommendation routes
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/feed', [ContentFeedController::class, 'index'])->name('content.feed');
+    Route::get('/recommendations', [ContentFeedController::class, 'recommendations'])->name('content.recommendations');
+    Route::get('/explore', [ContentFeedController::class, 'explore'])->name('content.explore');
+    Route::post('/track-interaction', [ContentFeedController::class, 'trackInteraction'])->name('content.track-interaction');
+    Route::post('/recommendations/{recommendation}/dismiss', [ContentFeedController::class, 'dismissRecommendation'])->name('recommendations.dismiss');
+    Route::post('/recommendations/refresh', [ContentFeedController::class, 'refreshRecommendations'])->name('recommendations.refresh');
+});
 
 // Admin webhook monitoring routes
 Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
