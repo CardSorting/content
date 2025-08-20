@@ -1,6 +1,7 @@
 import { useState, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { Link } from '@inertiajs/react';
+import CheckoutProcess from './CheckoutProcess';
 
 export default function PaywallModal({ 
     isOpen, 
@@ -13,23 +14,27 @@ export default function PaywallModal({
 }) {
     const [selectedTab, setSelectedTab] = useState(content.access_level === 'ppv' ? 'purchase' : 'subscribe');
     const [loading, setLoading] = useState(false);
+    const [showCheckout, setShowCheckout] = useState(false);
+    const [checkoutType, setCheckoutType] = useState(null); // 'purchase' or 'subscribe'
+    const [selectedSubscription, setSelectedSubscription] = useState(null);
 
-    const handlePurchase = async () => {
-        setLoading(true);
-        try {
-            await onPurchase?.(content.id, content.price);
-        } finally {
-            setLoading(false);
-        }
+    const handlePurchase = () => {
+        setCheckoutType('purchase');
+        setShowCheckout(true);
     };
 
-    const handleSubscribe = async (subscriptionId) => {
-        setLoading(true);
-        try {
-            await onSubscribe?.(subscriptionId);
-        } finally {
-            setLoading(false);
-        }
+    const handleSubscribe = (subscriptionId) => {
+        const subscription = creatorSubscriptions.find(s => s.id === subscriptionId);
+        setSelectedSubscription(subscription);
+        setCheckoutType('subscribe');
+        setShowCheckout(true);
+    };
+
+    const handleCheckoutComplete = () => {
+        setShowCheckout(false);
+        onClose();
+        // Reload the page to reflect the new access
+        window.location.reload();
     };
 
     const formatPrice = (price) => {
@@ -283,6 +288,16 @@ export default function PaywallModal({
                     </div>
                 </div>
             </Dialog>
+            
+            {/* Enhanced Checkout Process */}
+            <CheckoutProcess
+                isOpen={showCheckout}
+                onClose={() => setShowCheckout(false)}
+                content={content}
+                user={user}
+                subscriptionPlan={checkoutType === 'subscribe' ? selectedSubscription : null}
+                onComplete={handleCheckoutComplete}
+            />
         </Transition>
     );
 }

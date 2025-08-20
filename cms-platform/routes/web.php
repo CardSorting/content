@@ -8,6 +8,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SubscriptionPlanController;
 use App\Http\Controllers\UserSubscriptionController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\CartController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -70,6 +71,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/payment/content/{content}/purchase', [PaymentController::class, 'purchaseContent'])->name('payment.purchase');
     Route::post('/payment/subscription/{subscriptionPlan}/subscribe', [PaymentController::class, 'subscribeToCreator'])->name('payment.subscribe');
     Route::post('/payment/subscription/{userSubscription}/cancel', [PaymentController::class, 'cancelSubscription'])->name('payment.cancel');
+});
+
+// Cart routes
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('/payment/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
+    Route::get('/cart/success', [CartController::class, 'success'])->name('cart.success');
+    Route::get('/cart/cancel', [CartController::class, 'cancel'])->name('cart.cancel');
 });
 
 // Stripe webhook (no auth middleware)
