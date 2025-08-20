@@ -16,21 +16,58 @@ export default function Show({ content, canAccess, auth, creatorSubscriptions = 
     };
 
     const handlePurchase = async (contentId, price) => {
-        // This will be implemented when we add Stripe integration
-        console.log('Purchase content:', contentId, price);
-        // For now, just close the modal
-        setShowPaywallModal(false);
-        // In real implementation, this would redirect to Stripe checkout
-        alert('Purchase functionality will be implemented with Stripe integration');
+        try {
+            const response = await fetch(`/payment/content/${contentId}/purchase`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                },
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Redirect to Stripe checkout
+                window.location.href = data.checkout_url;
+            } else {
+                alert(data.error || 'Payment failed');
+            }
+        } catch (error) {
+            console.error('Payment error:', error);
+            alert('Payment processing failed');
+        } finally {
+            setShowPaywallModal(false);
+        }
     };
 
-    const handleSubscribe = async (subscriptionId) => {
-        // This will be implemented when we add Stripe integration
-        console.log('Subscribe to:', subscriptionId);
-        // For now, just close the modal
-        setShowPaywallModal(false);
-        // In real implementation, this would redirect to Stripe checkout
-        alert('Subscription functionality will be implemented with Stripe integration');
+    const handleSubscribe = async (subscriptionPlanId) => {
+        try {
+            const response = await fetch(`/payment/subscription/${subscriptionPlanId}/subscribe`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                },
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert('Subscription created successfully!');
+                router.reload();
+            } else if (response.status === 402) {
+                // Handle SCA authentication requirement
+                alert('Payment requires authentication. Please check your payment method.');
+            } else {
+                alert(data.error || 'Subscription failed');
+            }
+        } catch (error) {
+            console.error('Subscription error:', error);
+            alert('Subscription processing failed');
+        } finally {
+            setShowPaywallModal(false);
+        }
     };
     
     return (

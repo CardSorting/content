@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('user_subscriptions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->foreignId('subscription_id')->constrained()->onDelete('cascade');
+            $table->foreignId('subscription_plan_id')->constrained('subscription_plans')->onDelete('cascade');
             $table->string('stripe_subscription_id')->nullable();
             $table->enum('status', ['active', 'cancelled', 'past_due', 'trialing'])->default('active');
             $table->timestamp('current_period_start')->nullable();
@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamp('cancelled_at')->nullable();
             $table->timestamps();
             
-            $table->unique(['user_id', 'subscription_id']);
+            $table->unique(['user_id', 'subscription_plan_id']);
             $table->index(['user_id', 'status']);
         });
     }

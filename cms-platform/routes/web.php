@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\CreatorDashboardController;
 use App\Http\Controllers\CreatorRegistrationController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -34,6 +35,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/creator/dashboard', [CreatorDashboardController::class, 'index'])->name('creator.dashboard');
     Route::resource('content', ContentController::class)->except(['index', 'show']);
 });
+
+// Payment routes
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('/payment/content/{content}/purchase', [PaymentController::class, 'purchaseContent'])->name('payment.purchase');
+    Route::post('/payment/subscription/{subscriptionPlan}/subscribe', [PaymentController::class, 'subscribeToCreator'])->name('payment.subscribe');
+    Route::post('/payment/subscription/{userSubscription}/cancel', [PaymentController::class, 'cancelSubscription'])->name('payment.cancel');
+});
+
+// Stripe webhook (no auth middleware)
+Route::post('/stripe/webhook', [PaymentController::class, 'webhook'])->name('stripe.webhook');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

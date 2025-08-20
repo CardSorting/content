@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Cashier\Billable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, Billable;
 
     /**
      * The attributes that are mass assignable.
@@ -57,9 +58,9 @@ class User extends Authenticatable
         return $this->hasMany(Content::class, 'creator_id');
     }
 
-    public function subscriptions(): HasMany
+    public function subscriptionPlans(): HasMany
     {
-        return $this->hasMany(Subscription::class, 'creator_id');
+        return $this->hasMany(SubscriptionPlan::class, 'creator_id');
     }
 
     public function purchases(): HasMany
@@ -67,11 +68,14 @@ class User extends Authenticatable
         return $this->hasMany(Purchase::class);
     }
 
-    public function activeSubscriptions(): BelongsToMany
+    public function userSubscriptions(): HasMany
     {
-        return $this->belongsToMany(Subscription::class, 'user_subscriptions')
-                    ->withPivot('status', 'current_period_start', 'current_period_end')
-                    ->wherePivot('status', 'active');
+        return $this->hasMany(UserSubscription::class);
+    }
+
+    public function activeSubscriptions(): HasMany
+    {
+        return $this->userSubscriptions()->where('status', 'active');
     }
 
     public function isCreator(): bool
@@ -96,7 +100,9 @@ class User extends Authenticatable
 
         if ($content->access_level === 'premium') {
             return $this->activeSubscriptions()
-                        ->where('creator_id', $content->creator_id)->exists();
+                        ->whereHas('subscriptionPlan', function ($query) use ($content) {
+                            $query->where('creator_id', $content->creator_id);
+                        })->exists();
         }
 
         return false;
