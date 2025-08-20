@@ -44,6 +44,13 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     My Subscriptions
                                 </NavLink>
+                                
+                                <NavLink
+                                    href={route('user.purchases.index')}
+                                    active={route().current('user.purchases.*')}
+                                >
+                                    My Purchases
+                                </NavLink>
 
                                 {user.role === 'creator' || user.role === 'admin' ? (
                                     <NavLink
@@ -170,6 +177,13 @@ export default function AuthenticatedLayout({ header, children }) {
                             active={route().current('user.subscriptions.*')}
                         >
                             My Subscriptions
+                        </ResponsiveNavLink>
+                        
+                        <ResponsiveNavLink
+                            href={route('user.purchases.index')}
+                            active={route().current('user.purchases.*')}
+                        >
+                            My Purchases
                         </ResponsiveNavLink>
 
                         {user.role === 'creator' || user.role === 'admin' ? (

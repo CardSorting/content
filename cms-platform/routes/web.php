@@ -7,6 +7,7 @@ use App\Http\Controllers\CreatorRegistrationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SubscriptionPlanController;
 use App\Http\Controllers\UserSubscriptionController;
+use App\Http\Controllers\PurchaseController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -54,6 +55,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/subscriptions/{userSubscription}/cancel', [UserSubscriptionController::class, 'cancel'])->name('user.subscriptions.cancel');
     Route::post('/subscriptions/{userSubscription}/resume', [UserSubscriptionController::class, 'resume'])->name('user.subscriptions.resume');
     Route::post('/subscriptions/{userSubscription}/payment-method', [UserSubscriptionController::class, 'updatePaymentMethod'])->name('user.subscriptions.payment-method');
+});
+
+// User purchase management routes
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/purchases', [PurchaseController::class, 'index'])->name('user.purchases.index');
+    Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->name('user.purchases.show');
+    Route::get('/purchases/{purchase}/invoice', [PurchaseController::class, 'downloadInvoice'])->name('user.purchases.invoice');
+    Route::post('/purchases/{purchase}/refund', [PurchaseController::class, 'refund'])->name('user.purchases.refund');
 });
 
 // Payment routes

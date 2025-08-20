@@ -17,6 +17,8 @@ class Purchase extends Model
         'stripe_payment_intent_id',
         'status',
         'expires_at',
+        'refund_reason',
+        'refunded_at',
     ];
 
     protected function casts(): array
@@ -24,6 +26,7 @@ class Purchase extends Model
         return [
             'amount' => 'decimal:2',
             'expires_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 
