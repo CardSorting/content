@@ -30,6 +30,29 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Dashboard
                                 </NavLink>
+                                
+                                <NavLink
+                                    href="/content"
+                                    active={route().current('content.*')}
+                                >
+                                    Browse Content
+                                </NavLink>
+                                
+                                <NavLink
+                                    href={route('user.subscriptions.index')}
+                                    active={route().current('user.subscriptions.*')}
+                                >
+                                    My Subscriptions
+                                </NavLink>
+
+                                {user.role === 'creator' || user.role === 'admin' ? (
+                                    <NavLink
+                                        href={route('creator.dashboard')}
+                                        active={route().current('creator.*')}
+                                    >
+                                        Creator Hub
+                                    </NavLink>
+                                ) : null}
                             </div>
                         </div>
 
@@ -134,6 +157,29 @@ export default function AuthenticatedLayout({ header, children }) {
                         >
                             Dashboard
                         </ResponsiveNavLink>
+                        
+                        <ResponsiveNavLink
+                            href="/content"
+                            active={route().current('content.*')}
+                        >
+                            Browse Content
+                        </ResponsiveNavLink>
+                        
+                        <ResponsiveNavLink
+                            href={route('user.subscriptions.index')}
+                            active={route().current('user.subscriptions.*')}
+                        >
+                            My Subscriptions
+                        </ResponsiveNavLink>
+
+                        {user.role === 'creator' || user.role === 'admin' ? (
+                            <ResponsiveNavLink
+                                href={route('creator.dashboard')}
+                                active={route().current('creator.*')}
+                            >
+                                Creator Hub
+                            </ResponsiveNavLink>
+                        ) : null}
                     </div>
 
                     <div className="border-t border-gray-200 pb-1 pt-4">

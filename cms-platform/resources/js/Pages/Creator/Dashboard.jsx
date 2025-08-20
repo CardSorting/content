@@ -33,6 +33,7 @@ export default function Dashboard({ auth, content, stats, revenueData }) {
     const tabs = [
         { id: 'overview', name: 'Overview', icon: '📊' },
         { id: 'content', name: 'Content', icon: '📝' },
+        { id: 'subscriptions', name: 'Subscriptions', icon: '👑' },
         { id: 'revenue', name: 'Revenue', icon: '💰' },
         { id: 'analytics', name: 'Analytics', icon: '📈' },
     ];
@@ -150,13 +151,13 @@ export default function Dashboard({ auth, content, stats, revenueData }) {
                                             <p className="text-sm text-gray-500">Share your knowledge</p>
                                         </div>
                                     </a>
-                                    <button className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                                    <a href={route('creator.subscription-plans.index')} className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                                         <span className="text-2xl mr-3">👑</span>
                                         <div>
                                             <p className="font-medium text-gray-900">Subscription Plans</p>
                                             <p className="text-sm text-gray-500">Manage your tiers</p>
                                         </div>
-                                    </button>
+                                    </a>
                                     <button className="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                                         <span className="text-2xl mr-3">📊</span>
                                         <div>
@@ -232,6 +233,39 @@ export default function Dashboard({ auth, content, stats, revenueData }) {
                             onDelete={handleDeleteContent}
                             onTogglePublish={handleTogglePublish}
                         />
+                    )}
+
+                    {activeTab === 'subscriptions' && (
+                        <div className="bg-white rounded-lg shadow">
+                            <div className="px-6 py-4 border-b border-gray-200">
+                                <div className="flex items-center justify-between">
+                                    <h3 className="text-lg font-medium text-gray-900">Subscription Plans</h3>
+                                    <a 
+                                        href={route('creator.subscription-plans.create')}
+                                        className="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700"
+                                    >
+                                        Create New Plan
+                                    </a>
+                                </div>
+                            </div>
+                            <div className="p-6">
+                                <div className="text-center py-8">
+                                    <div className="text-6xl mb-4">👑</div>
+                                    <h3 className="text-lg font-medium text-gray-900 mb-2">
+                                        Manage Your Subscription Plans
+                                    </h3>
+                                    <p className="text-gray-600 mb-6">
+                                        Create subscription tiers to generate recurring revenue from your content.
+                                    </p>
+                                    <a
+                                        href={route('creator.subscription-plans.index')}
+                                        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+                                    >
+                                        View All Plans
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
                     )}
 
                     {activeTab === 'revenue' && (

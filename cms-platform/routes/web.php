@@ -5,6 +5,8 @@ use App\Http\Controllers\ContentController;
 use App\Http\Controllers\CreatorDashboardController;
 use App\Http\Controllers\CreatorRegistrationController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\SubscriptionPlanController;
+use App\Http\Controllers\UserSubscriptionController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -34,6 +36,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/creator/dashboard', [CreatorDashboardController::class, 'index'])->name('creator.dashboard');
     Route::resource('content', ContentController::class)->except(['index', 'show']);
+    Route::resource('creator/subscription-plans', SubscriptionPlanController::class)->names([
+        'index' => 'creator.subscription-plans.index',
+        'create' => 'creator.subscription-plans.create',
+        'store' => 'creator.subscription-plans.store',
+        'show' => 'creator.subscription-plans.show',
+        'edit' => 'creator.subscription-plans.edit',
+        'update' => 'creator.subscription-plans.update',
+        'destroy' => 'creator.subscription-plans.destroy',
+    ]);
+});
+
+// User subscription management routes
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/subscriptions', [UserSubscriptionController::class, 'index'])->name('user.subscriptions.index');
+    Route::get('/subscriptions/{userSubscription}', [UserSubscriptionController::class, 'show'])->name('user.subscriptions.show');
+    Route::post('/subscriptions/{userSubscription}/cancel', [UserSubscriptionController::class, 'cancel'])->name('user.subscriptions.cancel');
+    Route::post('/subscriptions/{userSubscription}/resume', [UserSubscriptionController::class, 'resume'])->name('user.subscriptions.resume');
+    Route::post('/subscriptions/{userSubscription}/payment-method', [UserSubscriptionController::class, 'updatePaymentMethod'])->name('user.subscriptions.payment-method');
 });
 
 // Payment routes
